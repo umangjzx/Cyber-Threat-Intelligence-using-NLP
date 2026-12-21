@@ -8,10 +8,7 @@ from dataclasses import dataclass
 import spacy
 from transformers import AutoTokenizer, AutoModelForTokenClassification, pipeline
 import torch
-from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.chains.summarize import load_summarize_chain
-from langchain.llms import OpenAI
-from langchain.docstore.document import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd

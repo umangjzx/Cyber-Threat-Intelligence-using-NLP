@@ -5,7 +5,7 @@
 spacy>=3.4.0
 transformers>=4.20.0
 torch>=1.12.0
-langchain>=0.0.200
+langchain-text-splitters>=0.2.0
 sentence-transformers>=2.2.0
 
 # Data processing
@@ -28,13 +28,13 @@ flask-cors>=4.0.0
 # HTTP requests
 requests>=2.28.0
 
-# Database
-sqlite3
+# Database: sqlite3 ships with Python, nothing to install
 
 # Security and utilities
 cryptography>=3.4.0
-python-magic>=0.4.0
-dateutil>=2.8.0
+python-magic>=0.4.0; sys_platform != 'win32'
+python-magic-bin>=0.4.14; sys_platform == 'win32'
+python-dateutil>=2.8.0
 
 # Text processing
 nltk>=3.8.0
