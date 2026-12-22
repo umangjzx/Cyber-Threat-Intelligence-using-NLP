@@ -50,6 +50,62 @@ To build an end-to-end AI-powered system that can:
 
 ---
 
+## Architecture
+
+The repo holds two separate systems: the original Streamlit app (`main.py`, BERT/spaCy + SQLite) and the v2 FastAPI service (`cti/`, rule-based, no torch).
+
+```mermaid
+flowchart LR
+    subgraph v2sg["v2 API: cti/"]
+        Client["Client (curl / Swagger UI)"]
+        Api["FastAPI: POST /analyze, GET /health"]
+        Analyzer["analyzer.analyze"]
+        Ioc["ioc.py: IOC extraction and defang"]
+        Mitre["mitre.py: ATT&CK mapping"]
+        Intel["intel.py: enrichment"]
+        Scoring["scoring.py: risk score 0-100"]
+        Agent["AnalystAgent: brief"]
+        Llm["llm.py: OpenAI-compatible client"]
+    end
+    KEV["CISA KEV feed"]
+    NVD["NVD CVE API"]
+    Provider["Ollama / Groq / Gemini / OpenRouter"]
+    subgraph appsg["Original app: main.py"]
+        UI["Streamlit UI"]
+        Extractor["ThreatIntelligenceExtractor (spaCy + BERT NER)"]
+        Processor["ThreatIntelligenceProcessor"]
+        Collector["ThreatDataCollector (sample data)"]
+        Store["ThreatDatabase"]
+        Viz["ThreatVisualization (Plotly)"]
+        DB[("SQLite database.db")]
+    end
+
+    Client --> Api
+    Api --> Analyzer
+    Analyzer --> Ioc
+    Analyzer --> Mitre
+    Analyzer --> Intel
+    Analyzer --> Scoring
+    Intel --> KEV
+    Intel --> NVD
+    Api --> Agent
+    Agent -->|"structured analysis only"| Llm
+    Llm --> Provider
+    UI --> Processor
+    Processor --> Extractor
+    Processor --> Store
+    Collector --> Store
+    Store --> DB
+    Viz --> Store
+    UI --> Viz
+```
+
+- **v2 API**: `cti/api.py` (`/analyze`, `/health`) calling `cti/analyzer.py`, which chains `cti/ioc.py`, `cti/mitre.py`, `cti/intel.py` (CISA KEV and NVD, optional) and `cti/scoring.py`
+- **Brief writer**: `cti/agent.py` (rule-based playbook, or an LLM via `cti/llm.py` when `LLM_PROVIDER` is set; the LLM only sees the structured analysis, never the raw report)
+- **Original app**: `main.py` (`ThreatIntelligenceSystem` wires the extractor, processor, collector, database and visualization classes)
+- **Storage**: `main.py` creates the `iocs`, `vulnerabilities` and `attack_patterns` tables in `database.db`
+- **Note**: in `main.py`, `ThreatDataCollector` returns hard-coded sample MITRE/CVE records rather than fetching live feeds
+
 ## 🛠️ Installation
 
 1. **Clone the repo**  
