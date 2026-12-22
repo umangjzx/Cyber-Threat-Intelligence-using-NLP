@@ -21,10 +21,12 @@ To build an end-to-end AI-powered system that can:
   - Custom models and `spaCy` for preprocessing
 
 - **📚 LLMs + LangChain**:
-  - `OpenAI`, `LangChain` for summarization & keyword extraction
+  - v1 (`main.py`) uses only `langchain_text_splitters` for chunking text; it contains no OpenAI call or LangChain summarization (the `OPENAI_API_KEY` entries in its generated config are unused placeholders)
+  - v2 (`cti/llm.py`) has an optional OpenAI-compatible LLM client for the brief (Ollama / Groq / Gemini / OpenRouter); without it, a rule-based brief is used
 
 - **📄 Data Sources**:
-  - MITRE ATT&CK reports, CISA alerts, public cyber threat blogs, etc.
+  - v1 (`main.py`): `ThreatDataCollector` returns hard-coded sample MITRE ATT&CK and CVE records for demonstration; it does not fetch live feeds
+  - v2 (`cti/intel.py`): live, key-less lookups of the CISA Known Exploited Vulnerabilities feed and NVD (optional, degrades gracefully offline); ATT&CK mapping in `cti/mitre.py` is local
 
 - **📊 Visualization**:
   - `Matplotlib`, `Seaborn`, `Plotly` for insights and attack pattern mapping
@@ -110,8 +112,8 @@ flowchart LR
 
 1. **Clone the repo**  
    ```bash
-   git clone https://github.com/yourusername/cyber-threat-nlp.git
-   cd cyber-threat-nlp
+   git clone https://github.com/umangjzx/Cyber-Threat-Intelligence-using-NLP.git
+   cd Cyber-Threat-Intelligence-using-NLP
 
 ---
 
